@@ -121,8 +121,15 @@ PY
         "GIT_CONFIG_KEY_${config_count}=pack.threads" "GIT_CONFIG_VALUE_${config_count}=1"
         "GIT_CONFIG_KEY_$((config_count + 1))=pack.windowMemory" "GIT_CONFIG_VALUE_$((config_count + 1))=64m")
     run "${git_env[@]}" repo "${init_args[@]}"
-    run "${git_env[@]}" repo sync -c -j "$jobs" --jobs-network "$jobs" --jobs-checkout 1 \
-        --no-clone-bundle --no-tags --fail-fast
+    local -a sync_cmd=("${git_env[@]}" repo sync -c -j "$jobs" --jobs-network "$jobs" --jobs-checkout 1
+        --no-clone-bundle --no-tags --fail-fast)
+    if (( ! DRY_RUN )) && [[ -t 3 ]] && command -v script >/dev/null 2>&1; then
+        local sync_cmd_str
+        printf -v sync_cmd_str '%q ' "${sync_cmd[@]}"
+        script -q -e -a -c "$sync_cmd_str" "$LOG_FILE" >&3 2>&3
+    else
+        run "${sync_cmd[@]}"
+    fi
     if (( ! DRY_RUN )); then
         [[ -f vendor/xiaomi/emerald/verify.sh ]] || die 'Vendor snapshot не появился после sync'
         ./vendor/xiaomi/emerald/verify.sh
