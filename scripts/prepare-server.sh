@@ -130,6 +130,58 @@ install_repo_launcher() {
     fi
 }
 
+configure_zram() {
+    log 'Настройка 32G zstd zram'
+    if (( DRY_RUN )); then
+        run apt-get -o DPkg::Lock::Timeout=300 install -y --no-install-recommends "linux-modules-extra-$(uname -r)"
+        log 'Настроить /usr/local/sbin/emeraldhos3-zram (32G zstd), sysctl vm.page-cluster=0 и emeraldhos3-zram.service'
+        return
+    fi
+    if ! modinfo zram >/dev/null 2>&1; then
+        local extra_pkg="linux-modules-extra-$(uname -r)"
+        if apt-cache show "$extra_pkg" >/dev/null 2>&1; then
+            run apt-get -o DPkg::Lock::Timeout=300 install -y --no-install-recommends "$extra_pkg"
+        fi
+    fi
+    cat > /usr/local/sbin/emeraldhos3-zram <<'EOF'
+#!/bin/bash
+set -euo pipefail
+modprobe zram num_devices=1
+if swapon --show=NAME --noheadings | grep -qx '/dev/zram0'; then
+    exit 0
+fi
+echo 1 > /sys/block/zram0/reset 2>/dev/null || true
+echo zstd > /sys/block/zram0/comp_algorithm
+echo 34359738368 > /sys/block/zram0/disksize
+mkswap /dev/zram0
+swapon -p 100 /dev/zram0
+EOF
+    chmod 0755 /usr/local/sbin/emeraldhos3-zram
+    cat > /etc/sysctl.d/99-emeraldhos3-zram.conf <<'EOF'
+vm.swappiness=100
+vm.page-cluster=0
+EOF
+    sysctl --system >/dev/null
+    cat > /etc/systemd/system/emeraldhos3-zram.service <<'EOF'
+[Unit]
+Description=Configure 32G zstd zram swap
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/emeraldhos3-zram
+ExecStop=/sbin/swapoff /dev/zram0
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    if [[ -d /run/systemd/system ]]; then
+        systemctl daemon-reload
+        systemctl enable --now emeraldhos3-zram.service
+    fi
+}
+
 configure_user() {
     log "6/6: окружение пользователя $BUILD_USER"
     if ! id "$BUILD_USER" >/dev/null 2>&1; then
@@ -258,6 +310,7 @@ main() {
     run apt-get -o DPkg::Lock::Timeout=300 install -y --no-install-recommends "${BUILD_PACKAGES[@]}"
     run apt-get -o DPkg::Lock::Timeout=300 autoremove --purge -y
     run apt-get clean
+    configure_zram
     configure_user
     log "Следующий шаг: от $BUILD_USER запустить $BUILD_HOME/.local/bin/evox-sync --checkout $BUILD_HOME/evox"
     if [[ -f /var/run/reboot-required ]]; then
