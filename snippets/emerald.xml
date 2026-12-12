@@ -16,7 +16,7 @@
 
   <!-- These two device-specific shared projects are absent from EvoX's base manifest. -->
   <project name="android_hardware_mediatek" path="hardware/mediatek"
-           remote="emerald-los" revision="lineage-24.0" />
+           remote="emeraldhos3-public" revision="evox-cnb" />
   <project name="android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr"
            remote="emerald-los" revision="lineage-24.0" />
 </manifest>
