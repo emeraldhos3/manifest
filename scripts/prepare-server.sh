@@ -45,13 +45,13 @@ purge_packages() {
     local -a packages=()
     local installed
     if (( DRY_RUN )); then
-        run apt-get --purge remove -y "$@"
+        run apt-get --purge remove -y --allow-change-held-packages "$@"
         return
     fi
     installed=$(dpkg-query -W -f='${binary:Package}\t${db:Status-Status}\n')
     mapfile -t packages < <(match_packages "$@" <<< "$installed")
     if (( ${#packages[@]} )); then
-        run apt-get -o DPkg::Lock::Timeout=300 --purge remove -y "${packages[@]}"
+        run apt-get -o DPkg::Lock::Timeout=300 --purge remove -y --allow-change-held-packages "${packages[@]}"
     else
         log "Совпадающих установленных пакетов нет: $*"
     fi
@@ -172,14 +172,17 @@ configure_user() {
         fi
         chown "$uid:$gid" "$BUILD_HOME/$profile"
     done
-    runuser -u "$BUILD_USER" -- env CCACHE_DIR="$BUILD_HOME/.cache/ccache" ccache --max-size "$CCACHE_SIZE"
-    # Do not replace an existing personal identity. Defaults are local builder
-    # metadata for repo init, not an assertion about the user's identity.
-    name=$(runuser -u "$BUILD_USER" -- git config --global --get user.name || true)
-    email=$(runuser -u "$BUILD_USER" -- git config --global --get user.email || true)
-    [[ -n $name ]] || runuser -u "$BUILD_USER" -- git config --global user.name 'emeraldhos3 Builder'
-    [[ -n $email ]] || runuser -u "$BUILD_USER" -- git config --global user.email 'builder@localhost'
-    runuser -u "$BUILD_USER" -- git lfs install --skip-repo
+    (
+        cd "$BUILD_HOME"
+        runuser -u "$BUILD_USER" -- env CCACHE_DIR="$BUILD_HOME/.cache/ccache" ccache --max-size "$CCACHE_SIZE"
+        # Do not replace an existing personal identity. Defaults are local builder
+        # metadata for repo init, not an assertion about the user's identity.
+        name=$(runuser -u "$BUILD_USER" -- git config --global --get user.name || true)
+        email=$(runuser -u "$BUILD_USER" -- git config --global --get user.email || true)
+        [[ -n $name ]] || runuser -u "$BUILD_USER" -- git config --global user.name 'emeraldhos3 Builder'
+        [[ -n $email ]] || runuser -u "$BUILD_USER" -- git config --global user.email 'builder@localhost'
+        runuser -u "$BUILD_USER" -- git lfs install --skip-repo
+    )
     command -v git ccache python3
     [[ -x $BUILD_HOME/.local/bin/repo ]] || die 'repo launcher не установлен'
     git lfs version
@@ -241,8 +244,12 @@ main() {
     log '5/6: обновление Ubuntu и установка зависимостей'
     run apt-get -o DPkg::Lock::Timeout=300 update
     run apt-get -o DPkg::Lock::Timeout=300 install -y --no-install-recommends software-properties-common
-    run add-apt-repository --yes --no-update universe
-    run apt-get -o DPkg::Lock::Timeout=300 update
+    if (( DRY_RUN )) || ! apt-cache policy | grep -q 'c=universe'; then
+        run add-apt-repository --yes --no-update universe
+        run apt-get -o DPkg::Lock::Timeout=300 update
+    else
+        log 'Репозиторий universe уже подключён'
+    fi
     run apt-get -o DPkg::Lock::Timeout=300 -o Dpkg::Options::=--force-confold full-upgrade -y
     run apt-get -o DPkg::Lock::Timeout=300 install -y --no-install-recommends "${BUILD_PACKAGES[@]}"
     run apt-get -o DPkg::Lock::Timeout=300 autoremove --purge -y

@@ -44,6 +44,18 @@ class ScriptsTest(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(r'\*nvidia\*' in r.stdout, expected)
             self.assertIn(r'\*cuda\*', r.stdout)
+            self.assertIn('--allow-change-held-packages', r.stdout)
+
+    def test_purge_packages_allows_held_packages_on_live_run(self):
+        r = self.bash('''source scripts/prepare-server.sh
+DRY_RUN=0
+dpkg-query() { printf 'cuda-toolkit-12-8\tinstalled\n'; }
+run() { printf 'RUN'; printf ' %s' "$@"; printf '\n'; }
+purge_packages '*cuda*'
+''')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('--allow-change-held-packages', r.stdout)
+        self.assertIn('cuda-toolkit-12-8', r.stdout)
 
     def test_prepare_dry_run_never_executes_mutations(self):
         with tempfile.TemporaryDirectory() as d:
