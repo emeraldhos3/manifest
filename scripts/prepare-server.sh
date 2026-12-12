@@ -143,9 +143,13 @@ configure_user() {
     local uid gid name email
     uid=$(id -u "$BUILD_USER"); gid=$(id -g "$BUILD_USER")
     (( uid != 0 )) || die 'Сборочный пользователь не должен иметь UID 0'
-    install -d -o "$uid" -g "$gid" -m 0755 "$BUILD_HOME/.local/bin" \
-        "$BUILD_HOME/.local/share/emeraldhos3/scripts" "$BUILD_HOME/.config/emeraldhos3" \
-        "$BUILD_HOME/.cache/ccache"
+    install -d -o "$uid" -g "$gid" -m 0755 \
+        "$BUILD_HOME/.local" "$BUILD_HOME/.local/bin" \
+        "$BUILD_HOME/.local/share" "$BUILD_HOME/.local/share/emeraldhos3" \
+        "$BUILD_HOME/.local/share/emeraldhos3/scripts" \
+        "$BUILD_HOME/.local/state" "$BUILD_HOME/.local/state/emeraldhos3" \
+        "$BUILD_HOME/.config" "$BUILD_HOME/.config/emeraldhos3" \
+        "$BUILD_HOME/.cache" "$BUILD_HOME/.cache/ccache"
     install_repo_launcher "$BUILD_HOME/.local/bin/repo" "$uid" "$gid"
     local script destination
     for script in prepare-server.sh sync-sources.sh common.sh; do
