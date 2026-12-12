@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <!-- Emerald additions to the Evolution-X cnb platform. -->
+  <remote name="emeraldhos3-public" fetch="https://github.com/emeraldhos3/" />
+  <remote name="emeraldhos3-private" fetch="ssh://git@github.com/emeraldhos3/" />
+  <remote name="emerald-los" fetch="https://github.com/LineageOS/" />
+
+  <project name="device_xiaomi_emerald" path="device/xiaomi/emerald"
+           remote="emeraldhos3-public" revision="evox-cnb" />
+  <project name="kernel_xiaomi_emerald" path="device/xiaomi/emerald-kernel"
+           remote="emeraldhos3-public" revision="b1b898ae09c29967473099dacb043fd4a0891df2"
+           clone-depth="1" />
+  <project name="vendor_xiaomi_emerald" path="vendor/xiaomi/emerald"
+           remote="emeraldhos3-private" revision="3647aa7f20437d975bd41959170344359d074a38"
+           clone-depth="1" />
+
+  <!-- These two device-specific shared projects are absent from EvoX's base manifest. -->
+  <project name="android_hardware_mediatek" path="hardware/mediatek"
+           remote="emerald-los" revision="lineage-24.0" />
+  <project name="android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr"
+           remote="emerald-los" revision="lineage-24.0" />
+</manifest>
