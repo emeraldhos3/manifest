@@ -46,10 +46,15 @@ main() {
     done
     [[ -z $jobs ]] || positive_integer "$jobs" || die '--jobs должен быть положительным числом'
     [[ -z $min_free || $min_free =~ ^[0-9]+$ ]] || die '--min-free-gib должен быть целым числом >= 0'
-    local memory_kib cpus new_checkout=1 fs free_bytes
+    local memory_kib cpus checkout_jobs new_checkout=1 fs free_bytes
     memory_kib=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)
     cpus=$(nproc)
-    [[ -n $jobs ]] || jobs=$(auto_sync_jobs "$cpus" "$memory_kib")
+    if [[ -n $jobs ]]; then
+        checkout_jobs=$jobs
+    else
+        jobs=$(auto_sync_jobs "$cpus" "$memory_kib")
+        checkout_jobs=$(( cpus < 16 ? cpus : 16 ))
+    fi
     [[ ! -f $checkout/.repo/manifest.xml ]] || new_checkout=0
     [[ -n $min_free ]] || { if (( new_checkout )); then min_free=200; else min_free=20; fi; }
     TASK_NAME='синхронизация исходников EvoX/emerald'
@@ -113,15 +118,16 @@ PY
     fi
     local -a init_args=(init -u "$manifest_url" -b "$branch" --git-lfs --no-clone-bundle)
     (( full_history )) || init_args+=(--depth=1)
-    # Bound Git packing without changing global config for unrelated repos.
+    # Allow multi-threaded Git pack indexing and bounded window memory without
+    # modifying global user config.
     local config_count=${GIT_CONFIG_COUNT:-0}
     [[ $config_count =~ ^[0-9]+$ ]] || die 'Некорректный GIT_CONFIG_COUNT'
     local -a git_env=(env GIT_TERMINAL_PROMPT=0
         "GIT_CONFIG_COUNT=$((config_count + 2))"
-        "GIT_CONFIG_KEY_${config_count}=pack.threads" "GIT_CONFIG_VALUE_${config_count}=1"
-        "GIT_CONFIG_KEY_$((config_count + 1))=pack.windowMemory" "GIT_CONFIG_VALUE_$((config_count + 1))=64m")
+        "GIT_CONFIG_KEY_${config_count}=pack.threads" "GIT_CONFIG_VALUE_${config_count}=16"
+        "GIT_CONFIG_KEY_$((config_count + 1))=pack.windowMemory" "GIT_CONFIG_VALUE_$((config_count + 1))=512m")
     run "${git_env[@]}" repo "${init_args[@]}"
-    local -a sync_cmd=("${git_env[@]}" repo sync -c -j "$jobs" --jobs-network "$jobs" --jobs-checkout 1
+    local -a sync_cmd=("${git_env[@]}" repo sync -c -j "$jobs" --jobs-network "$jobs" --jobs-checkout "$checkout_jobs"
         --no-clone-bundle --no-tags --fail-fast)
     if (( ! DRY_RUN )) && [[ -t 3 ]] && command -v script >/dev/null 2>&1; then
         local sync_cmd_str
