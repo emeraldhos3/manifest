@@ -182,6 +182,19 @@ EOF
     fi
 }
 
+configure_nsjail() {
+    log 'Настройка userns для nsjail (Soong sandbox)'
+    if (( DRY_RUN )); then
+        log 'Записать kernel.apparmor_restrict_unprivileged_userns=0 в /etc/sysctl.d/99-emeraldhos3-nsjail.conf'
+        return
+    fi
+    cat > /etc/sysctl.d/99-emeraldhos3-nsjail.conf <<'EOF'
+# Allow Soong's nsjail build sandbox on Ubuntu 24.04.
+kernel.apparmor_restrict_unprivileged_userns=0
+EOF
+    sysctl --system >/dev/null
+}
+
 configure_user() {
     log "6/6: окружение пользователя $BUILD_USER"
     if ! id "$BUILD_USER" >/dev/null 2>&1; then
@@ -311,6 +324,7 @@ main() {
     run apt-get -o DPkg::Lock::Timeout=300 autoremove --purge -y
     run apt-get clean
     configure_zram
+    configure_nsjail
     configure_user
     log "Следующий шаг: от $BUILD_USER запустить $BUILD_HOME/.local/bin/evox-sync --checkout $BUILD_HOME/evox"
     if [[ -f /var/run/reboot-required ]]; then
