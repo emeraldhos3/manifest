@@ -142,6 +142,8 @@ elif name=='repo':
         if code: sys.exit(code)
         p=pathlib.Path('vendor/xiaomi/emerald/verify.sh');p.parent.mkdir(parents=True,exist_ok=True)
         p.write_text('#!/bin/sh\\nprintf "fixture vendor verification\\\\n"\\nexit '+os.environ.get('EMERALD_TEST_VERIFY_RC','0')+'\\n');p.chmod(0o755)
+        p=pathlib.Path('device/xiaomi/emerald/build/apply-patches.sh');p.parent.mkdir(parents=True,exist_ok=True)
+        p.write_text('#!/bin/sh\\necho fixture source integration\\n');p.chmod(0o755)
     elif args[0]=='manifest': pathlib.Path(args[args.index('-o')+1]).write_text('<manifest/>')
 ''')
         driver.chmod(0o755)

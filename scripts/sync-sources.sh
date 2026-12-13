@@ -138,6 +138,7 @@ PY
     fi
     if (( ! DRY_RUN )); then
         [[ -f vendor/xiaomi/emerald/verify.sh ]] || die 'Vendor snapshot не появился после sync'
+        ./device/xiaomi/emerald/build/apply-patches.sh
         ./vendor/xiaomi/emerald/verify.sh
         repo manifest -r -o .repo/emerald-manifest.lock.xml
         log "Зафиксированный manifest: $checkout/.repo/emerald-manifest.lock.xml"
