@@ -174,3 +174,11 @@ Bootstrap repo закреплён на upstream commit и SHA-256 в prepare-ser
 [Onboarding](https://wiki.evolution-x.org/onboarding),
 [upstream cnb README](https://github.com/Evolution-X/manifest/tree/cnb),
 [AOSP prerequisites](https://source.android.com/docs/setup/start/requirements).
+
+### Ядро и временный логгер
+
+Kernel pin `84b9d37` содержит сертифицированный GKI 6.12.38-android16-5 и
+соответствующие подписанные system_dlkm-модули из build 16966449. Проверка входов:
+`python3 device/xiaomi/emerald-kernel/verify-gki.py`.
+В debug-сборку включён временный bootlog из device tree; его не требуется
+возвращать поверх ZIP. Загрузка нового ядра ещё не проверена на устройстве.
