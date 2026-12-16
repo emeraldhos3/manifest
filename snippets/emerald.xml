@@ -10,10 +10,10 @@
     <linkfile src="vendor-platform-deps" dest="vendor/xiaomi/emerald-platform-deps" />
   </project>
   <project name="kernel_xiaomi_emerald" path="device/xiaomi/emerald-kernel"
-           remote="emeraldhos3-public" revision="84b9d37a98771cfaeb0da927ef761c349c574932"
+           remote="emeraldhos3-public" revision="e193aaaa339da1e4bae5646d9d3ad3cc3bf64cfa"
            clone-depth="1" />
   <project name="vendor_xiaomi_emerald" path="vendor/xiaomi/emerald"
-           remote="emeraldhos3-private" revision="53030768b348ed65a52d500e047b5a638136533f"
+           remote="emeraldhos3-private" revision="97fa3e3da25ce3cf82dad1cc10c486fd976c8edf"
            clone-depth="1" />
 
   <!-- These two device-specific shared projects are absent from EvoX's base manifest. -->
