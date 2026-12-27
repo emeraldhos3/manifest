@@ -48,13 +48,15 @@ main() {
     done
     [[ -z $jobs ]] || positive_integer "$jobs" || die '--jobs должен быть положительным числом'
     [[ -z $min_free || $min_free =~ ^[0-9]+$ ]] || die '--min-free-gib должен быть целым числом >= 0'
-    local memory_kib cpus checkout_jobs new_checkout=1 fs free_bytes
+    local memory_kib cpus checkout_jobs net_jobs new_checkout=1 fs free_bytes
     memory_kib=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)
     cpus=$(nproc)
     if [[ -n $jobs ]]; then
         checkout_jobs=$jobs
+        net_jobs=$jobs
     else
         jobs=$(auto_sync_jobs "$cpus" "$memory_kib")
+        net_jobs=$(( jobs < 4 ? jobs : 4 ))
         checkout_jobs=$(( cpus < 16 ? cpus : 16 ))
     fi
     [[ ! -f $checkout/.repo/manifest.xml ]] || new_checkout=0
@@ -129,8 +131,8 @@ PY
         "GIT_CONFIG_KEY_${config_count}=pack.threads" "GIT_CONFIG_VALUE_${config_count}=16"
         "GIT_CONFIG_KEY_$((config_count + 1))=pack.windowMemory" "GIT_CONFIG_VALUE_$((config_count + 1))=512m")
     run "${git_env[@]}" repo "${init_args[@]}"
-    local -a sync_cmd=("${git_env[@]}" repo sync -c -j "$jobs" --jobs-network "$jobs" --jobs-checkout "$checkout_jobs"
-        --no-clone-bundle --no-tags --fail-fast)
+    local -a sync_cmd=("${git_env[@]}" repo sync -c -j "$jobs" --jobs-network "$net_jobs" --jobs-checkout "$checkout_jobs"
+        --no-clone-bundle --no-tags --retry-fetches=5)
     (( ! force_sync )) || sync_cmd+=(--force-sync)
     if (( ! DRY_RUN )) && [[ -t 3 ]] && command -v script >/dev/null 2>&1; then
         local sync_cmd_str
