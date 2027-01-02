@@ -37,8 +37,8 @@ assert projects['vendor/lineage']['remote'] == 'rising'
 assert projects['build/make']['remote'] == 'rising'
 assert projects['build/soong']['remote'] == 'rising'
 assert projects['hardware/interfaces']['remote'] == 'rising'
-assert projects['vendor/xiaomi/emerald']['revision'] == '3ea675076624d18a4048e42bf234034e3299bdec'
-assert projects['device/xiaomi/emerald-kernel']['revision'] == '94f9121a0a3566fbc1a86712cfed2c5ca8e5ebc2'
+assert projects['vendor/xiaomi/emerald']['revision'] == '104d1d80a5a677020f8eecc57c77be6af3db75fc'
+assert projects['device/xiaomi/emerald-kernel']['revision'] == '1e03bda48bd234fef7a58b4fe1f7aeba55837c27'
 for path in ['device/xiaomi/emerald', 'device/xiaomi/emerald-kernel',
              'vendor/xiaomi/emerald-camera', 'hardware/mediatek',
              'device/mediatek/sepolicy_vndr']:
