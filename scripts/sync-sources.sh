@@ -8,8 +8,8 @@ source "$SCRIPT_DIR/common.sh"
 usage() {
     cat <<'EOF'
 Синхронизация EvoX cnb + emerald. Не запускает lunch или сборку.
-  sync-sources.sh [--checkout PATH] [--jobs N] [--min-free-gib N]
-                  [--full-history] [--switch-manifest] [--dry-run]
+  sync-sources.sh [--checkout PATH] [--branch BRANCH] [--jobs N] [--min-free-gib N]
+                  [--full-history] [--force-sync] [--switch-manifest] [--dry-run]
 
 По умолчанию: ~/evox, shallow checkout, до 8 sync workers с учётом RAM,
 один checkout worker. Минимум свободного места: 200 GiB для нового дерева,
@@ -23,21 +23,23 @@ private_access() {
     local ssh_command=${GIT_SSH_COMMAND:-'ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15'}
     if ! env GIT_SSH_COMMAND="$ssh_command" git ls-remote --exit-code \
         ssh://git@github.com/emeraldhos3/vendor_xiaomi_emerald.git \
-        refs/heads/hyperos-3.0.308 >/dev/null; then
+        HEAD >/dev/null; then
         die 'Нет SSH read-доступа к private vendor. Настрой ключ и known_hosts для build user; исходники не синхронизировались.'
     fi
 }
 
 main() {
     DRY_RUN=0
-    local checkout="$HOME/evox" jobs= min_free= full_history=0 switch_manifest=0
+    local checkout="$HOME/evox" jobs= min_free= full_history=0 force_sync=0 switch_manifest=0
     local manifest_url=https://github.com/emeraldhos3/manifest.git branch=cnb
     while (( $# )); do
         case "$1" in
             --checkout) (( $# >= 2 )) || die 'После --checkout нужен PATH'; checkout=$2; shift 2 ;;
+            --branch) (( $# >= 2 )) || die 'После --branch нужна ветка'; branch=$2; shift 2 ;;
             --jobs) (( $# >= 2 )) || die 'После --jobs нужно число'; jobs=$2; shift 2 ;;
             --min-free-gib) (( $# >= 2 )) || die 'После --min-free-gib нужно число'; min_free=$2; shift 2 ;;
             --full-history) full_history=1; shift ;;
+            --force-sync) force_sync=1; shift ;;
             --switch-manifest) switch_manifest=1; shift ;;
             --dry-run) DRY_RUN=1; shift ;;
             -h|--help) usage; return ;;
@@ -129,6 +131,7 @@ PY
     run "${git_env[@]}" repo "${init_args[@]}"
     local -a sync_cmd=("${git_env[@]}" repo sync -c -j "$jobs" --jobs-network "$jobs" --jobs-checkout "$checkout_jobs"
         --no-clone-bundle --no-tags --fail-fast)
+    (( ! force_sync )) || sync_cmd+=(--force-sync)
     if (( ! DRY_RUN )) && [[ -t 3 ]] && command -v script >/dev/null 2>&1; then
         local sync_cmd_str
         printf -v sync_cmd_str '%q ' "${sync_cmd[@]}"

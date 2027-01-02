@@ -178,6 +178,16 @@ elif name=='repo':
         self.assertIn('\a', r.stdout)
         self.assertNotIn('m', [name for name, _ in calls])
 
+    def test_branch_and_force_sync_flags(self):
+        r = self.invoke('--branch', 'custom-branch', '--force-sync')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        calls = self.calls()
+        init = next(args for name, args in calls if name == 'repo' and args[0] == 'init')
+        idx = init.index('-b')
+        self.assertEqual(init[idx + 1], 'custom-branch')
+        sync = next(args for name, args in calls if name == 'repo' and args[0] == 'sync')
+        self.assertIn('--force-sync', sync)
+
     def test_private_access_fails_before_download(self):
         self.env['EMERALD_TEST_PRIVATE_RC'] = '128'
         r = self.invoke()
