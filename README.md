@@ -1,29 +1,29 @@
 # RisingOS-Revived seventeen-qpr2 / Xiaomi emerald
 
-Форк [RisingOS-Revived/android](https://github.com/RisingOS-Revived/android/tree/seventeen-qpr2) (Android 17 QPR2 / `android-17.0.0_r2`).
-Добавления для `emerald` собраны в [snippets/emerald.xml](snippets/emerald.xml): дерево устройства, ядро GKI 6.12.92, приватный vendor HyperOS 4, Xiaomi Camera и общие MTK-проекты.
+Fork of [RisingOS-Revived/android](https://github.com/RisingOS-Revived/android/tree/seventeen-qpr2) (Android 17 QPR2 / `android-17.0.0_r2`).
+Additions for `emerald` live in [snippets/emerald.xml](snippets/emerald.xml): device tree, GKI 6.12.92 kernel (with patched `hq_pd_adapter.ko`), private HyperOS 4 vendor, Xiaomi Camera, and shared MTK projects.
 
-## Инициализация и синхронизация
+## Getting Started
 
-> Перед `sync` нужен read-only SSH deploy key с доступом к приватному `emeraldhos3/vendor_xiaomi_emerald`.
+> A read-only SSH deploy key with access to the private `emeraldhos3/vendor_xiaomi_emerald` repo is required before syncing.
 
 ```bash
 repo init -u https://github.com/emeraldhos3/manifest -b rising-seventeen-qpr2 --git-lfs
 repo sync -c --no-clone-bundle --optimized-fetch --prune --force-sync -j$(nproc --all)
 ```
 
-Если нужен скрипт подготовки выделенного Ubuntu 24.04 сервера и обёртка синхронизации:
+Optional server setup and sync wrapper for a dedicated Ubuntu 24.04 host:
 
 ```bash
 git clone --depth 1 -b rising-seventeen-qpr2 https://github.com/emeraldhos3/manifest.git emerald-build
 cd emerald-build
 sudo ./scripts/prepare-server.sh --build-user builder
-./scripts/sync-sources.sh --checkout "$HOME/rising"   # флаги: --branch, --force-sync, --dry-run
+./scripts/sync-sources.sh --checkout "$HOME/rising"   # flags: --branch, --force-sync, --dry-run
 ```
 
-Подробности очистки окружения — в [docs/cleanup.md](docs/cleanup.md).
+See [docs/cleanup.md](docs/cleanup.md) for environment cleanup details.
 
-## Сборка
+## Building
 
 ```bash
 . build/envsetup.sh
@@ -31,11 +31,11 @@ riseup emerald userdebug
 rise b
 ```
 
-- `rise fb` — fastboot update package; `gk -s` — подпись release-ключами; `rise sb` — полностью подписанный OTA.
-- GMS-флаги из upstream [README.mkdn](README.mkdn): `WITH_GMS=true/false`, `TARGET_USES_PICO_GAPPS=true`, `WITH_MICROG=true`.
-- Справка по командам: `rise help`.
+- `rise fb` — fastboot update package; `gk -s` — sign with release keys; `rise sb` — fully signed OTA.
+- GMS flags from upstream [README.mkdn](README.mkdn): `WITH_GMS=true/false`, `TARGET_USES_PICO_GAPPS=true`, `WITH_MICROG=true`.
+- Command reference: `rise help`.
 
-## Проверки
+## Verification
 
 ```bash
 python3 tests/check_manifest.py
