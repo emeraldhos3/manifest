@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <!-- Emerald additions to the RisingOS-Revived seventeen-qpr2 platform. -->
+  <remote name="emeraldhos3-public" fetch="https://github.com/emeraldhos3/" />
+  <remote name="emeraldhos3-private" fetch="ssh://git@github.com/emeraldhos3/" />
+  <remote name="emerald-los" fetch="https://github.com/LineageOS/" />
+
+  <project name="device_xiaomi_emerald" path="device/xiaomi/emerald"
+           remote="emeraldhos3-public" revision="evox-cnb-q2">
+    <linkfile src="vendor-platform-deps" dest="vendor/xiaomi/emerald-platform-deps" />
+  </project>
+  <project name="kernel_xiaomi_emerald" path="device/xiaomi/emerald-kernel"
+           remote="emeraldhos3-public" revision="94f9121a0a3566fbc1a86712cfed2c5ca8e5ebc2"
+           clone-depth="1" />
+  <project name="vendor_xiaomi_emerald" path="vendor/xiaomi/emerald"
+           remote="emeraldhos3-private" revision="3ea675076624d18a4048e42bf234034e3299bdec"
+           clone-depth="1" />
+  <project name="vendor_xiaomi_emerald-camera" path="vendor/xiaomi/emerald-camera"
+           remote="emeraldhos3-public" revision="evox-cnb-q2"
+           clone-depth="1" />
+
+  <!-- These two device-specific shared projects are absent from EvoX's base manifest. -->
+  <project name="android_hardware_mediatek" path="hardware/mediatek"
+           remote="emeraldhos3-public" revision="evox-cnb-q2" />
+  <project name="android_device_mediatek_sepolicy_vndr" path="device/mediatek/sepolicy_vndr"
+           remote="emerald-los" revision="lineage-24.0" />
+</manifest>
