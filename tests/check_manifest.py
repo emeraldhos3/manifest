@@ -36,8 +36,8 @@ assert projects['vendor/lineage']['name'] == 'vendor_evolution'
 assert projects['build/make']['remote'] == 'evo'
 assert projects['build/soong']['remote'] == 'evo'
 assert projects['hardware/interfaces']['remote'] == 'evo'
-assert projects['vendor/xiaomi/emerald']['revision'] == 'cea6a3af18d1154acbf5287b787346ec83ab5606'
-assert projects['device/xiaomi/emerald-kernel']['revision'] == '84b9d37a98771cfaeb0da927ef761c349c574932'
+assert projects['vendor/xiaomi/emerald']['revision'] == 'f6d25f061ce8e02ab299eb397f4d30b723fdc5b3'
+assert projects['device/xiaomi/emerald-kernel']['revision'] == 'e193aaaa339da1e4bae5646d9d3ad3cc3bf64cfa'
 for path in ['device/xiaomi/emerald', 'device/xiaomi/emerald-kernel',
              'hardware/mediatek', 'device/mediatek/sepolicy_vndr']:
     assert path in projects

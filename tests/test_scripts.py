@@ -170,7 +170,7 @@ elif name=='repo':
         self.assertIn('--git-lfs', init)
         self.assertIn('--depth=1', init)
         sync = next(args for name, args in calls if name == 'repo' and args[0] == 'sync')
-        self.assertIn('--fail-fast', sync)
+        self.assertIn('--retry-fetches=5', sync)
         self.assertEqual(sync[sync.index('--jobs-checkout') + 1], '2')
         self.assertNotIn('--force-sync', sync)
         self.assertTrue((self.checkout / '.repo/emerald-manifest.lock.xml').is_file())
